@@ -3,10 +3,18 @@ title: Tech Manual
 ---
 
 This is the starting point for documentation aimed at systems admins and developers of the World Flora Online.
-Here we give an overview of how the different commponents interact. 
+Here we give an overview of how the different components interact. 
 Details of the components themselves are given in the README.md files of their individual repositories.
 
+- [Chapters](#chapters)
 - [Very high level overview](#very-high-level-overview)
+  - [Rhakhis - classification editor](#rhakhis---classification-editor)
+  - [Fyllo - content management](#fyllo---content-management)
+  - [Taxonomic expansion](#taxonomic-expansion)
+
+
+## Chapters 
+
 - [Rhakhis](rhakhis.md) - the classification management application
 - [Fyllo](https://github.com/worldflora/wfo-fyllo) - the content management application
 - [Airflow](https://github.com/worldflora/wfo-airflow) - the workflow mamanagement application
@@ -15,6 +23,7 @@ Details of the components themselves are given in the README.md files of their i
 - [Current deployments](current_deployments.md) - where the applications above are currently deployed.
 - [Index Structure](index_structure.md) - understanding how data populates the SOLR index is key to understanding how the components of the architecture are related.
 - [Deploying](deploying.md) - an overview of how to deploy the WFO Infrastructure.
+- [Solstice Data Release Process](solstice_data_release.md) - a description of how the twice yearly data releases are prepared.
 
 ## Very high level overview
 

@@ -1,0 +1,62 @@
+---
+title: Solstice Data Release Process
+---
+
+Each [solstice](https://en.wikipedia.org/wiki/Solstice) we release a static version of the nomenclature and taxonomy. This provides three principle benefits:
+
+1. Twice yearly deadlines encourage contributors to complete distinct tranches of work making the current state of knowledge available to the wider community.
+2. Data releases are stable and tagged with [DOIs](https://en.wikipedia.org/wiki/Digital_object_identifier) and therefore citeable in other publications and as academic outputs.
+3. Data releases are an additional backup mechanism. Should the project cease the latest version of the data will be available in multiple format is multiple places for another group to pick up and carry the work on.
+
+This page documents the process of producing a data release from live data in the Rhakhis editorial platform.
+
+## Overview
+
+The exact combination of files generated and their format will evolve through time depending on what is require. Currently nine files are generated and published in total.
+
+- All 9 files are uploaded to [Zenodo](https://zenodo.org/) along with a metadata file.
+- One file is loaded to ChecklistBank. 
+- One is loaded into the SOLR index for the portal.
+
+## Process
+
+The long term goal is to automate as much of the release process as possible although it is unlikely to reach the stage where it will run unsupervised. Currently it is still a long and quite involved process. 
+
+1. A week before release the system message is set to warn users of the impending data release.
+2. Before the release starts the system message is changed to "Do Not Edit".
+3. A tag classifications script is run on the live data. This is how we track the changes in placements of names between the different data releases.
+4. In the early hours of the solstice morning the backup process will run. This is transactional and counts as the point in time of the data release.
+6. Shortly after the backup the CoLDP generation script is run. This takes several hours but should be complete by the morning of the solstice.
+7. Check the CoLDP has been created (maybe mid morning). When it has click import in the ChecklistBank interface.
+8. On the solstice morning any appropriate Airflow scripts are triggered to generate associated files on the live server (currently 4 or 5 of these).
+9. A copy of the backup file is downloaded to a local machine and imported to MySQL. 
+10. The DawinCore Uber and R files is generate locally as this is much faster than on the live server which is busy with the Airflow tasks.
+11. The remove_personal_data.sql script run against the local database. The database is then dumped back to a file, compressed.
+12. All locally generated files are uploaded to the server.
+13. The Rhakhis config files is updated. It has the list of all the files that should be included in the data release. It also has the credentials to connect to Zenodo.
+14. The description for Zenodo is checked (this is part of the code).
+15. The script to generate Zenodo metadata is run. This will add all the authors from the database into the descriptive data.
+16. A zenodo_check_files script is run. This will confirm that all the files required for the release are present and that they were generated today.
+17. Run the zenodo_upload script. It creates a new repository version in Zenodo an copies all the files and metadata into. This is saved as a draft version.
+18. Manually check the Zenodo draft version and click publish if it is OK.
+19. Check the ChecklistBank import has been successful.
+20. Change the system message on Rhakhis to data release complete.
+21. Copy the JSON dump file to the old portal at MOBOT and run the import on it. When it is complete switch the default classification version in the configuration file.
+22. Copy the JSON dump file to the new portal API server and run the import on it.
+23. When the new portal import is complete change the default classification in Airflow so that the Fyllo content is index to the new classification.
+24. 24hrs later change the default classification on the new portal. 
+25. Run index synchronizer with test portal. On completion switch default index on test portal.
+
+## Files
+
+1. MySQL database dump. This is a direct dump of the MySQL database for Rhakhis as is produce for the regular backup each night but the ORCID session keys and any other personal data are removed from the `users` table.
+2. Catalogue of Life Data Package. This is generated using a PHP script. It is generated periodically in the week leading up to the data release and loaded into the ChecklistBank test data portal to take advantage of the ChecklistBank integrity tools.
+3. JSON dump for import to a SOLR index. This is generated using a PHP script. As well as being generated for the data release it is generated weekly on the test server to populate the http://list-weekly.rbge.info name matching utility.
+4. DarwinCore Family files. These are generated by an Airflow process that calls PHP scripts on the server and interacts directly with the database. There are 700+ files generated which are packaged into a single ZIP file. Currently and extra file is generated that catalogues which names have moved families in this release. This is used by eMonocot and may not be generated in future releases.
+5. DarwinCore "Uber" file. A single DarwinCore file containing everything needed for eMonocot.
+6. DarwinCore R package file. A single DarwinCore file derived from the "Uber" file for use by the popular name matching R package.
+7. Deduplicated IDs contains the IDs that have been sunk into other IDs as a mapping file. It is generated by an Airflow DAG.
+8. Deprecated names lookup lists all the deprecated names. It is generated by an Airflow DAG.
+9. IPNI to WFO lookup lists all the IPNI IDs we track and their relevant WFO IDs. This is generated by an Airflow DAG.
+
+
